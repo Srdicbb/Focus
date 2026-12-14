@@ -1,8 +1,9 @@
-import { Component, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Goal, Task, TaskStatus } from '../../../../shared/models/goal.model';
 import { ProgressBarComponent } from '../../../../shared/components/progress-bar/progress-bar.component';
+import { GoalCollapseService } from '../../../../core/services/goal-collapse.service';
 
 @Component({
   selector: 'app-goal-card',
@@ -12,16 +13,27 @@ import { ProgressBarComponent } from '../../../../shared/components/progress-bar
     <div class="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
 
       <!-- Header -->
-      <div class="px-5 pt-5 pb-3 space-y-2">
+      <div class="px-5 pt-5 pb-4 space-y-2">
         <div class="flex items-center gap-2">
 
-          <!-- Editable title -->
-          <div class="flex-1 min-w-0">
+          <!-- Collapse / expand tasks -->
+          <button
+            (click)="toggleCollapsed()"
+            class="p-1.5 -ml-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors flex-shrink-0"
+            [attr.aria-expanded]="!collapsed"
+            [attr.aria-controls]="'goal-tasks-' + goal.id"
+            [title]="collapsed ? 'Show tasks' : 'Hide tasks'"
+          >
+            <svg class="transition-transform duration-200 motion-reduce:transition-none" [ngClass]="{ '-rotate-90': collapsed }" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <!-- Editable title (tapping it also collapses / expands) -->
+          <div class="flex-1 min-w-0" [class.cursor-pointer]="!editingTitle" (click)="onTitleAreaClick()">
             <div *ngIf="!editingTitle" class="flex items-center gap-1 group">
               <h3 class="font-display font-semibold text-base leading-tight truncate">{{ goal.title }}</h3>
               <button
                 *ngIf="!archived"
-                (click)="startEditTitle()"
+                (click)="startEditTitle(); $event.stopPropagation()"
                 class="opacity-0 group-hover:opacity-100 p-1 rounded text-muted-foreground hover:text-foreground transition-all flex-shrink-0"
                 title="Rename goal"
               >
@@ -93,8 +105,17 @@ import { ProgressBarComponent } from '../../../../shared/components/progress-bar
         <app-progress-bar [value]="progress" size="sm"></app-progress-bar>
       </div>
 
+      <!-- Collapsible body: tasks + add-task input -->
+      <div
+        [id]="'goal-tasks-' + goal.id"
+        class="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
+        [style.grid-template-rows]="collapsed ? '0fr' : '1fr'"
+        [attr.inert]="collapsed ? '' : null"
+      >
+      <div class="min-h-0 overflow-hidden">
+
       <!-- Task list -->
-      <div *ngIf="goal.tasks.length > 0" class="px-4 pt-1 pb-4 flex flex-col gap-2">
+      <div *ngIf="goal.tasks.length > 0" class="px-4 pt-0 pb-4 flex flex-col gap-2">
         <div
           *ngFor="let task of goal.tasks"
           class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors"
@@ -172,6 +193,9 @@ import { ProgressBarComponent } from '../../../../shared/components/progress-bar
         </div>
       </div>
 
+      </div>
+      </div>
+
     </div>
   `,
 })
@@ -195,6 +219,22 @@ export class GoalCardComponent {
 
   editingTitle = false;
   editTitleValue = '';
+
+  private readonly collapseState = inject(GoalCollapseService);
+
+  /** Tasks hidden; remembered per goal in this browser. */
+  get collapsed(): boolean {
+    return this.collapseState.isCollapsed(this.goal.id);
+  }
+
+  toggleCollapsed(): void {
+    this.collapseState.toggle(this.goal.id);
+    if (this.collapsed) this.cancelAddTask();
+  }
+
+  onTitleAreaClick(): void {
+    if (!this.editingTitle) this.toggleCollapsed();
+  }
 
   get doneTasks(): number {
     return this.goal.tasks.filter(t => t.status === 'done').length;
@@ -231,6 +271,8 @@ export class GoalCardComponent {
   toggleAddTask(): void {
     this.showInput = !this.showInput;
     if (this.showInput) {
+      // Adding a task to a collapsed card opens it, so the input is visible.
+      if (this.collapsed) this.collapseState.set([this.goal.id], false);
       setTimeout(() => this.taskInputRef?.nativeElement.focus(), 0);
     } else {
       this.newTaskTitle = '';

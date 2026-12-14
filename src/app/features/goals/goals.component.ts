@@ -2,11 +2,12 @@ import { Component, ElementRef, ViewChild, computed, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { GoalsService } from '../../core/services/goals.service';
+import { GoalCollapseService } from '../../core/services/goal-collapse.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { GoalCardComponent } from './components/goal-card/goal-card.component';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
 import { BarChartComponent, BarChartPoint, BarChartSeries } from '../../shared/components/bar-chart/bar-chart.component';
-import { TaskStatus, getGoalsProgress } from '../../shared/models/goal.model';
+import { Goal, TaskStatus, getGoalsProgress } from '../../shared/models/goal.model';
 import { monthLabel } from '../../shared/utils/month.utils';
 
 type GoalsTab = 'goals' | 'performance' | 'archive';
@@ -139,12 +140,21 @@ type GoalsTab = 'goals' | 'performance' | 'archive';
               }
 
               @if (activeGoals().length > 0) {
-                <div class="flex flex-col gap-6">
+                @if (activeGoals().length > 1) {
+                  <div class="flex items-center justify-between gap-3 px-1 -mb-2">
+                    <span class="text-xs text-muted-foreground">{{ activeGoals().length }} goals</span>
+                    <button
+                      (click)="toggleAll(activeGoals())"
+                      class="text-xs font-semibold text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg hover:bg-secondary transition-colors flex-shrink-0"
+                    >{{ allCollapsed(activeGoals()) ? 'Expand all' : 'Collapse all' }}</button>
+                  </div>
+                }
+                <div class="flex flex-col gap-4">
                   @for (goal of activeGoals(); track goal.id) {
                     <app-goal-card
                       [goal]="goal"
                       (archiveGoal)="goalsService.archiveGoal($event)"
-                      (deleteGoal)="goalsService.removeGoal($event)"
+                      (deleteGoal)="onDeleteGoal($event)"
                       (renameGoal)="goalsService.renameGoal(goal.id, $event)"
                       (addTask)="goalsService.addTask($event.goalId, $event.title)"
                       (updateTask)="onUpdateTask($event)"
@@ -215,16 +225,24 @@ type GoalsTab = 'goals' | 'performance' | 'archive';
             @case ('archive') {
               <!-- Archived goals: read-only, can be restored -->
               @if (archivedGoals().length > 0) {
-                <p class="text-xs text-muted-foreground">
-                  Archived goals are hidden from your list but still count in Performance.
-                </p>
-                <div class="flex flex-col gap-6">
+                <div class="flex items-start justify-between gap-3 px-1 -mb-2">
+                  <p class="text-xs text-muted-foreground">
+                    Archived goals are hidden from your list but still count in Performance.
+                  </p>
+                  @if (archivedGoals().length > 1) {
+                    <button
+                      (click)="toggleAll(archivedGoals())"
+                      class="-mt-1 text-xs font-semibold text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg hover:bg-secondary transition-colors flex-shrink-0"
+                    >{{ allCollapsed(archivedGoals()) ? 'Expand all' : 'Collapse all' }}</button>
+                  }
+                </div>
+                <div class="flex flex-col gap-4">
                   @for (goal of archivedGoals(); track goal.id) {
                     <app-goal-card
                       [goal]="goal"
                       [archived]="true"
                       (restoreGoal)="goalsService.restoreGoal($event)"
-                      (deleteGoal)="goalsService.removeGoal($event)"
+                      (deleteGoal)="onDeleteGoal($event)"
                     ></app-goal-card>
                   }
                 </div>
@@ -290,7 +308,22 @@ export class GoalsComponent {
     readonly goalsService: GoalsService,
     readonly themeService: ThemeService,
     readonly router: Router,
+    private readonly collapse: GoalCollapseService,
   ) {}
+
+  allCollapsed(goals: Goal[]): boolean {
+    return goals.length > 0 && goals.every(g => this.collapse.isCollapsed(g.id));
+  }
+
+  /** Collapse every card, or expand them all when they are all collapsed. */
+  toggleAll(goals: Goal[]): void {
+    this.collapse.set(goals.map(g => g.id), !this.allCollapsed(goals));
+  }
+
+  onDeleteGoal(goalId: string): void {
+    this.goalsService.removeGoal(goalId);
+    this.collapse.set([goalId], false);
+  }
 
   toggleAddGoal(): void {
     this.showAddGoal = !this.showAddGoal;
