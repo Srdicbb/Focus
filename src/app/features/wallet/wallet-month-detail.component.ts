@@ -2,9 +2,9 @@ import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { GoalsService } from '../../core/services/goals.service';
 import { WalletService } from '../../core/services/wallet.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { monthLabel } from '../../shared/utils/month.utils';
 
 
 @Component({
@@ -443,14 +443,13 @@ export class WalletMonthDetailComponent implements OnInit {
     readonly router: Router,
     readonly themeService: ThemeService,
     readonly walletService: WalletService,
-    private goalsService: GoalsService,
   ) {}
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
       const key = params.get('monthKey') ?? '';
       this.monthKeySignal.set(key);
-      this.monthLabel = this.goalsService.getMonthLabel(key);
+      this.monthLabel = monthLabel(key);
     });
   }
 

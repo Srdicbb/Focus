@@ -29,3 +29,25 @@ export interface WalletMonthSummary {
   carryOver: number;
   categories: CategoryBalance[];
 }
+
+export interface WalletMonthTotals {
+  monthKey: string;
+  income: number;
+  expenses: number;
+}
+
+export interface WalletYearSummary {
+  year: number;
+  totalIncome: number;
+  totalExpenses: number;
+  /** Income minus expenses within the year. */
+  saved: number;
+  /** Saved as a % of income, or null when there was no income. */
+  savingsRate: number | null;
+  /** Balance carried in from all earlier years. */
+  carryIn: number;
+  /** All 12 months, January first. */
+  months: WalletMonthTotals[];
+  /** Categories with any income or expenses in the year, biggest income first. */
+  categories: CategoryBalance[];
+}

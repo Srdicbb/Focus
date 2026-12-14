@@ -1,11 +1,13 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { AppDatabase } from '../db/app-db.service';
 import {
   WalletCategory,
   WalletEntry,
   WalletMonthSummary,
+  WalletYearSummary,
   CategoryBalance,
 } from '../../shared/models/wallet.model';
+import { monthKeysOfYear } from '../../shared/utils/month.utils';
 
 function generateId(): string {
   return Math.random().toString(36).substring(2, 9);
@@ -25,6 +27,13 @@ export class WalletService {
 
   readonly categories = this._categories.asReadonly();
   readonly entries = this._entries.asReadonly();
+
+  /** Years that have entries, plus the current year, oldest first. */
+  readonly years = computed(() => {
+    const years = new Set<number>([new Date().getFullYear()]);
+    for (const e of this._entries()) years.add(Number(e.monthKey.slice(0, 4)));
+    return Array.from(years).sort((a, b) => a - b);
+  });
 
   constructor(private db: AppDatabase) {
     this.init();
@@ -148,5 +157,50 @@ export class WalletService {
     const categories = Array.from(categoryMap.values()).filter(cb => cb.income > 0 || cb.expenses > 0);
 
     return { monthKey, totalIncome, totalExpenses, netBalance, carryOver, categories };
+  }
+
+  /** Earned, spent and saved in a calendar year (so far, for the current year). */
+  getYearSummary(year: number): WalletYearSummary {
+    const all = this._entries();
+    const firstMonth = `${year}-01`;
+    const carryIn = all.filter(e => e.monthKey < firstMonth).reduce((s, e) => s + e.amount, 0);
+
+    const months = monthKeysOfYear(year).map(monthKey => ({ monthKey, income: 0, expenses: 0 }));
+    const byMonth = new Map(months.map(m => [m.monthKey, m]));
+    const byCategory = new Map<string, CategoryBalance>(
+      this._categories().map(c => [c.id, { category: c, income: 0, expenses: 0, balance: 0 }]),
+    );
+
+    let totalIncome = 0;
+    let totalExpenses = 0;
+    for (const e of all) {
+      const month = byMonth.get(e.monthKey);
+      if (!month) continue;
+      const cb = byCategory.get(e.categoryId);
+      if (e.amount > 0) {
+        totalIncome += e.amount;
+        month.income += e.amount;
+        if (cb) cb.income += e.amount;
+      } else {
+        totalExpenses += -e.amount;
+        month.expenses += -e.amount;
+        if (cb) cb.expenses += -e.amount;
+      }
+      if (cb) cb.balance += e.amount;
+    }
+
+    const saved = totalIncome - totalExpenses;
+    return {
+      year,
+      totalIncome,
+      totalExpenses,
+      saved,
+      savingsRate: totalIncome > 0 ? Math.round((saved / totalIncome) * 100) : null,
+      carryIn,
+      months,
+      categories: Array.from(byCategory.values())
+        .filter(cb => cb.income > 0 || cb.expenses > 0)
+        .sort((a, b) => b.income - a.income),
+    };
   }
 }

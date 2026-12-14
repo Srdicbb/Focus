@@ -7,11 +7,12 @@ export const routes: Routes = [
   },
   {
     path: 'goals',
-    loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
+    loadComponent: () => import('./features/goals/goals.component').then(m => m.GoalsComponent),
   },
   {
+    // Goals used to live per month; old month links open the single list.
     path: 'goals/:monthKey',
-    loadComponent: () => import('./features/month-detail/month-detail.component').then(m => m.MonthDetailComponent),
+    redirectTo: 'goals',
   },
   {
     path: 'wallet',
@@ -24,6 +25,10 @@ export const routes: Routes = [
   {
     path: 'english',
     loadComponent: () => import('./features/english/english.component').then(m => m.EnglishComponent),
+  },
+  {
+    path: 'comments',
+    loadComponent: () => import('./features/comments/comments.component').then(m => m.CommentsComponent),
   },
   {
     path: '**',

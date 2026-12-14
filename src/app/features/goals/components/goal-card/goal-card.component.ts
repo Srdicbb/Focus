@@ -20,6 +20,7 @@ import { ProgressBarComponent } from '../../../../shared/components/progress-bar
             <div *ngIf="!editingTitle" class="flex items-center gap-1 group">
               <h3 class="font-display font-semibold text-base leading-tight truncate">{{ goal.title }}</h3>
               <button
+                *ngIf="!archived"
                 (click)="startEditTitle()"
                 class="opacity-0 group-hover:opacity-100 p-1 rounded text-muted-foreground hover:text-foreground transition-all flex-shrink-0"
                 title="Rename goal"
@@ -39,11 +40,24 @@ import { ProgressBarComponent } from '../../../../shared/components/progress-bar
             <p class="text-xs text-muted-foreground mt-0.5">
               {{ doneTasks }}/{{ goal.tasks.length }} done
               <span *ngIf="failedTasks > 0" class="text-destructive"> · {{ failedTasks }} failed</span>
+              <span *ngIf="archived && goal.archivedAt"> · archived {{ goal.archivedAt | date:'MMM d, y' }}</span>
             </p>
           </div>
 
+          <!-- Restore (archived goals only) -->
+          <button
+            *ngIf="archived"
+            (click)="restoreGoal.emit(goal.id)"
+            class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors flex-shrink-0"
+            title="Move back to goals"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+            Restore
+          </button>
+
           <!-- + task button -->
           <button
+            *ngIf="!archived"
             (click)="toggleAddTask()"
             class="p-1.5 rounded-lg transition-colors flex-shrink-0"
             [class.bg-accent]="showInput"
@@ -53,6 +67,16 @@ import { ProgressBarComponent } from '../../../../shared/components/progress-bar
             title="Add task"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+
+          <!-- Archive goal -->
+          <button
+            *ngIf="!archived"
+            (click)="archiveGoal.emit(goal.id)"
+            class="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors flex-shrink-0"
+            title="Archive goal"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
           </button>
 
           <!-- Delete goal -->
@@ -98,7 +122,7 @@ import { ProgressBarComponent } from '../../../../shared/components/progress-bar
           >{{ task.title }}</span>
 
           <!-- Actions -->
-          <div class="flex items-center gap-0.5 flex-shrink-0">
+          <div *ngIf="!archived" class="flex items-center gap-0.5 flex-shrink-0">
             <button *ngIf="task.status !== 'done'"
               (click)="setTaskStatus(task, 'done')"
               class="p-1 rounded text-muted-foreground hover:text-success hover:bg-success/10 transition-colors"
@@ -153,7 +177,11 @@ import { ProgressBarComponent } from '../../../../shared/components/progress-bar
 })
 export class GoalCardComponent {
   @Input() goal!: Goal;
+  /** Archived cards are read-only and offer Restore instead of Archive. */
+  @Input() archived = false;
   @Output() deleteGoal = new EventEmitter<string>();
+  @Output() archiveGoal = new EventEmitter<string>();
+  @Output() restoreGoal = new EventEmitter<string>();
   @Output() renameGoal = new EventEmitter<string>();
   @Output() addTask = new EventEmitter<{ goalId: string; title: string }>();
   @Output() updateTask = new EventEmitter<{ goalId: string; taskId: string; status: TaskStatus }>();

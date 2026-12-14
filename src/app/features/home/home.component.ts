@@ -27,7 +27,7 @@ import { ThemeService } from '../../core/services/theme.service';
       <div class="flex-1 flex flex-col items-center justify-center px-6 pb-12">
 
         <!-- App title -->
-        <div class="text-center mb-12">
+        <div class="text-center mb-10">
           <h1 class="font-display font-bold text-4xl text-foreground mb-2">Focus</h1>
           <p class="text-muted-foreground text-base">Your personal productivity companion</p>
         </div>
@@ -38,7 +38,7 @@ import { ThemeService } from '../../core/services/theme.service';
           <!-- Goals button -->
           <button
             (click)="router.navigate(['/goals'])"
-            class="w-full rounded-2xl border-2 border-border bg-card hover:bg-secondary hover:border-accent transition-all duration-200 p-8 text-left group shadow-sm hover:shadow-md hover:-translate-y-0.5"
+            class="w-full rounded-2xl border-2 border-border bg-card hover:bg-secondary hover:border-accent transition-all duration-200 p-6 text-left group shadow-sm hover:shadow-md hover:-translate-y-0.5"
           >
             <div class="flex items-center gap-4">
               <div class="w-14 h-14 rounded-2xl bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/20 transition-colors">
@@ -46,7 +46,7 @@ import { ThemeService } from '../../core/services/theme.service';
               </div>
               <div>
                 <h2 class="font-display font-bold text-xl text-foreground">Goals</h2>
-                <p class="text-sm text-muted-foreground mt-0.5">Track monthly goals & tasks</p>
+                <p class="text-sm text-muted-foreground mt-0.5">Track goals & tasks</p>
               </div>
               <svg class="ml-auto text-muted-foreground group-hover:text-foreground transition-colors flex-shrink-0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
@@ -55,7 +55,7 @@ import { ThemeService } from '../../core/services/theme.service';
           <!-- Wallet button -->
           <button
             (click)="router.navigate(['/wallet'])"
-            class="w-full rounded-2xl border-2 border-border bg-card hover:bg-secondary hover:border-accent transition-all duration-200 p-8 text-left group shadow-sm hover:shadow-md hover:-translate-y-0.5"
+            class="w-full rounded-2xl border-2 border-border bg-card hover:bg-secondary hover:border-accent transition-all duration-200 p-6 text-left group shadow-sm hover:shadow-md hover:-translate-y-0.5"
           >
             <div class="flex items-center gap-4">
               <div class="w-14 h-14 rounded-2xl bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/20 transition-colors">
@@ -72,7 +72,7 @@ import { ThemeService } from '../../core/services/theme.service';
           <!-- English button -->
           <button
             (click)="router.navigate(['/english'])"
-            class="w-full rounded-2xl border-2 border-border bg-card hover:bg-secondary hover:border-accent transition-all duration-200 p-8 text-left group shadow-sm hover:shadow-md hover:-translate-y-0.5"
+            class="w-full rounded-2xl border-2 border-border bg-card hover:bg-secondary hover:border-accent transition-all duration-200 p-6 text-left group shadow-sm hover:shadow-md hover:-translate-y-0.5"
           >
             <div class="flex items-center gap-4">
               <div class="w-14 h-14 rounded-2xl bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/20 transition-colors">
@@ -81,6 +81,23 @@ import { ThemeService } from '../../core/services/theme.service';
               <div>
                 <h2 class="font-display font-bold text-xl text-foreground">English</h2>
                 <p class="text-sm text-muted-foreground mt-0.5">Words & phrases to learn</p>
+              </div>
+              <svg class="ml-auto text-muted-foreground group-hover:text-foreground transition-colors flex-shrink-0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </button>
+
+          <!-- Comments button -->
+          <button
+            (click)="router.navigate(['/comments'])"
+            class="w-full rounded-2xl border-2 border-border bg-card hover:bg-secondary hover:border-accent transition-all duration-200 p-6 text-left group shadow-sm hover:shadow-md hover:-translate-y-0.5"
+          >
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/20 transition-colors">
+                <span class="text-3xl">💬</span>
+              </div>
+              <div>
+                <h2 class="font-display font-bold text-xl text-foreground">Comments</h2>
+                <p class="text-sm text-muted-foreground mt-0.5">Notes & thoughts, by date</p>
               </div>
               <svg class="ml-auto text-muted-foreground group-hover:text-foreground transition-colors flex-shrink-0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </div>

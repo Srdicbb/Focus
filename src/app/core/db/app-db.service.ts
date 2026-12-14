@@ -3,6 +3,7 @@ import Dexie, { Table } from 'dexie';
 import { Goal } from '../../shared/models/goal.model';
 import { WalletCategory, WalletEntry } from '../../shared/models/wallet.model';
 import { VocabEntry } from '../../shared/models/vocab.model';
+import { CommentEntry } from '../../shared/models/comment.model';
 
 export interface WalletSetting {
   id: string;
@@ -19,6 +20,7 @@ export class AppDatabase extends Dexie {
   walletEntries!: Table<WalletEntry, string>;
   walletSettings!: Table<WalletSetting, string>;
   vocabEntries!: Table<VocabEntry, string>;
+  comments!: Table<CommentEntry, string>;
 
   constructor() {
     super('FocusAppDB');
@@ -46,6 +48,17 @@ export class AppDatabase extends Dexie {
       walletEntries: '&id, categoryId, monthKey',
       walletSettings: '&id',
       vocabEntries: '&id, known',
+    });
+
+    // v5: Comments section. Goals keep their schema: they are no longer grouped by
+    // month, and archived/archivedAt/completedAt are plain (unindexed) fields.
+    this.version(5).stores({
+      goals: '&id, monthKey',
+      walletCategories: '&id',
+      walletEntries: '&id, categoryId, monthKey',
+      walletSettings: '&id',
+      vocabEntries: '&id, known',
+      comments: '&id, createdAt',
     });
 
     this.goals.hook('reading', (obj: Goal) => {
